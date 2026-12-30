@@ -1,0 +1,1491 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Network Professionals — IPv4 & IPv6 Subnetting Calculator | Engr. Ahmed Malik</title>
+  <meta name="description" content="Official IPv4 and IPv6 Subnetting Calculator by Network Professionals, Engr. Ahmed Malik - Advisor to Cisco ASC/ITC. Built for CCNA 200-301, Networking, and Cybersecurity students." />
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind Custom Configuration -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            navy: {
+              950: '#060913',
+              900: '#0a0f1c',
+              800: '#111827',
+              700: '#1e293b',
+            },
+            cisco: {
+              blue: '#0284c7',
+              cyan: '#06b6d4',
+              glow: '#22d3ee',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #0a0f1c;
+      color: #f1f5f9;
+      background-image: 
+        radial-gradient(circle at 15% 15%, rgba(2, 132, 199, 0.12) 0%, transparent 40%),
+        radial-gradient(circle at 85% 30%, rgba(6, 182, 212, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 50% 80%, rgba(16, 185, 129, 0.06) 0%, transparent 45%);
+      background-attachment: fixed;
+    }
+
+    .glass-card {
+      background: rgba(17, 24, 39, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    .glass-card-strong {
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(6, 182, 212, 0.22);
+    }
+
+    .grid-pattern {
+      background-size: 40px 40px;
+      background-image: 
+        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    }
+
+    /* Custom Range Slider */
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #06b6d4;
+      cursor: pointer;
+      border: 2px solid #f8fafc;
+      box-shadow: 0 0 12px rgba(6, 182, 212, 0.6);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #06b6d4;
+      cursor: pointer;
+      border: 2px solid #f8fafc;
+      box-shadow: 0 0 12px rgba(6, 182, 212, 0.6);
+    }
+
+    /* Toast Notification Animation */
+    @keyframes slideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .toast-enter {
+      animation: slideUp 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-cyan-500/30 selection:text-cyan-200 overflow-x-hidden">
+
+  <!-- Toast Notification Box (Replaces alert) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-xl bg-emerald-600/95 text-white text-sm font-medium shadow-2xl border border-emerald-400/40 backdrop-blur-md toast-enter">
+    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+    </svg>
+    <span id="toastMessage">Copied to clipboard!</span>
+  </div>
+
+  <!-- Sticky Navigation Bar -->
+  <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-navy-900/85 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <!-- Brand Logo -->
+      <a href="#top" class="flex items-center gap-3 group">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-cyan-500/20 group-hover:shadow-cyan-500/40 transition-all">
+          <svg class="w-5 h-5 text-navy-950" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path>
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <span class="font-bold text-white tracking-tight text-sm sm:text-base block">Network Professionals</span>
+          <span class="text-[10px] sm:text-[11px] text-cyan-400 font-mono uppercase tracking-wider">Engr. Ahmed Malik - Advisor to Cisco ASC/ITC</span>
+        </div>
+      </a>
+
+      <!-- Desktop Links -->
+      <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-300">
+        <a href="#calculator" class="hover:text-cyan-400 transition-colors">Calculator</a>
+        <a href="#guide" class="hover:text-cyan-400 transition-colors">Subnetting Guide</a>
+        <a href="#programs" class="hover:text-cyan-400 transition-colors">Tracks & Programs</a>
+        <a href="#founder" class="hover:text-cyan-400 transition-colors">About Founder</a>
+      </nav>
+
+      <!-- CTA Button -->
+      <div class="flex items-center gap-3">
+        <div class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-800/80 border border-slate-700/80 text-[11px] font-mono text-emerald-400">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          Live v3.0
+        </div>
+        <a href="#calculator" class="px-4 py-2 rounded-xl bg-gradient-to-r from-sky-600 to-cyan-500 hover:from-sky-500 hover:to-cyan-400 text-white text-xs sm:text-sm font-semibold shadow-lg shadow-sky-600/25 transition-all">
+          Launch App
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- SECTION 1: Hero & Promotional Header -->
+    <section class="relative pt-14 pb-16 sm:pt-20 sm:pb-24 grid-pattern border-b border-slate-800/60">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <!-- Top Pill -->
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sky-500/10 border border-sky-500/30 text-cyan-300 text-xs sm:text-sm font-medium mb-6">
+          <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+          1st Place Globally — Cisco Learn-A-Thon CyberCup 2026
+        </div>
+
+        <!-- Main Heading -->
+        <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white max-w-4xl mx-auto leading-[1.12]">
+          Network Professionals
+          <span class="block mt-2 bg-gradient-to-r from-sky-400 via-cyan-300 to-emerald-400 bg-clip-text text-transparent">
+            IPv4 & IPv6 Subnetting App
+          </span>
+        </h1>
+
+        <p class="mt-5 text-base sm:text-lg text-slate-300 max-w-2xl mx-auto leading-relaxed">
+          An official real-time learning tool for <strong class="text-white">CCNA 200-301</strong>, Networking Fundamentals, and Cybersecurity students across Azad Jammu & Kashmir & Pakistan. IPv4 Classes A, B, and C with 32-bit binary visualization, plus a full IPv6 prefix and subnetting calculator with 128-bit hextet visualization.
+        </p>
+
+        <!-- Action Buttons -->
+        <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3.5">
+          <a href="#calculator" class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-gradient-to-r from-sky-600 to-cyan-500 hover:from-sky-500 hover:to-cyan-400 text-white font-semibold shadow-xl shadow-cyan-500/20 flex items-center justify-center gap-2 transition-all">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+            </svg>
+            Start Subnetting
+          </a>
+          <a href="#programs" class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 text-slate-200 border border-slate-700 font-semibold flex items-center justify-center gap-2 transition-all">
+            Explore Cisco Courses
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+            </svg>
+          </a>
+        </div>
+
+        <!-- Affiliation Badges -->
+        <div class="mt-12 pt-8 border-t border-slate-800/70">
+          <p class="text-[11px] font-mono uppercase tracking-widest text-slate-400 mb-4">Strategic Affiliations & Recognition</p>
+          <div class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
+            <span class="px-3.5 py-1.5 rounded-lg bg-slate-800/60 border border-slate-700/70 text-xs font-medium text-slate-200">Cisco Networking Academy Premier Partner 2025</span>
+            <span class="px-3.5 py-1.5 rounded-lg bg-slate-800/60 border border-slate-700/70 text-xs font-medium text-slate-200">Advisor to Cisco ASC/ITC (ARSC)</span>
+            <span class="px-3.5 py-1.5 rounded-lg bg-slate-800/60 border border-slate-700/70 text-xs font-medium text-slate-200">SCO Software Technology Parks</span>
+            <span class="px-3.5 py-1.5 rounded-lg bg-slate-800/60 border border-slate-700/70 text-xs font-medium text-slate-200">Punjab Group of Colleges (PGC)</span>
+            <span class="px-3.5 py-1.5 rounded-lg bg-slate-800/60 border border-slate-700/70 text-xs font-medium text-slate-200">TEVTA AJK</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: Interactive IPv4 Subnetting Calculator -->
+    <section id="calculator" class="py-16 sm:py-20">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- IPv4 / IPv6 Tabs -->
+        <div class="flex justify-center mb-10">
+          <div class="inline-flex w-full sm:w-auto rounded-2xl bg-navy-950/80 p-1.5 border border-slate-700/80" role="tablist" aria-label="Calculator type">
+            <button type="button" id="tabIpv4" role="tab" aria-selected="true" onclick="switchCalcTab('ipv4')" class="flex-1 sm:flex-none px-6 py-2.5 rounded-xl bg-gradient-to-r from-sky-600 to-cyan-500 text-white text-sm font-bold shadow-lg shadow-cyan-500/20 transition-all">IPv4 Calculator</button>
+            <button type="button" id="tabIpv6" role="tab" aria-selected="false" onclick="switchCalcTab('ipv6')" class="flex-1 sm:flex-none px-6 py-2.5 rounded-xl text-slate-300 hover:text-white text-sm font-semibold transition-all">IPv6 Calculator</button>
+          </div>
+        </div>
+
+        <div id="ipv4Panel" role="tabpanel" aria-labelledby="tabIpv4">
+        <!-- Section Title -->
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-wider text-cyan-400 font-semibold">Interactive Lab Tool</span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">IPv4 Subnetting Calculator</h2>
+            <p class="text-slate-400 text-sm mt-1">Supports Class A, B, and C with unsigned 32-bit bitwise precision.</p>
+          </div>
+          <!-- Preset Class Buttons -->
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs text-slate-400 mr-1">Presets:</span>
+            <button type="button" onclick="applyPreset('10.0.0.0', 8)" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-sky-600/30 border border-slate-700 hover:border-sky-500/60 text-xs font-mono text-sky-300 transition-all">Class A (10.0.0.0/8)</button>
+            <button type="button" onclick="applyPreset('172.16.0.0', 16)" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-cyan-600/30 border border-slate-700 hover:border-cyan-500/60 text-xs font-mono text-cyan-300 transition-all">Class B (172.16.0.0/16)</button>
+            <button type="button" onclick="applyPreset('192.168.1.0', 24)" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-emerald-600/30 border border-slate-700 hover:border-emerald-500/60 text-xs font-mono text-emerald-300 transition-all">Class C (192.168.1.0/24)</button>
+          </div>
+        </div>
+
+        <!-- Calculator Control Panel -->
+        <div class="glass-card-strong rounded-2xl p-5 sm:p-7 shadow-2xl mb-6">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            
+            <!-- IPv4 Input -->
+            <div class="lg:col-span-4">
+              <label for="ipInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">IPv4 Address</label>
+              <div class="relative">
+                <input 
+                  type="text" 
+                  id="ipInput" 
+                  value="192.168.1.0"
+                  placeholder="e.g., 192.168.1.0"
+                  class="w-full px-4 py-3 rounded-xl bg-navy-950 border border-slate-700 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 text-white font-mono text-base outline-none transition-all"
+                  oninput="handleRealTimeUpdate()"
+                />
+                <span id="validBadge" class="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                  Valid
+                </span>
+              </div>
+              <p id="ipError" class="text-xs text-rose-400 mt-1.5 hidden">Please enter a valid IPv4 address (0–255 per octet).</p>
+            </div>
+
+            <!-- Mode Switcher & CIDR / Requirements -->
+            <div class="lg:col-span-5">
+              <div class="flex items-center justify-between mb-2">
+                <label class="text-xs font-semibold uppercase tracking-wider text-slate-300">Calculation Mode</label>
+                <div class="inline-flex rounded-lg bg-navy-950 p-0.5 border border-slate-800 text-[11px] font-medium">
+                  <button type="button" id="modeCidrBtn" onclick="setMode('cidr')" class="px-2.5 py-1 rounded-md bg-cyan-500 text-navy-950 font-semibold transition-all">CIDR / Mask</button>
+                  <button type="button" id="modeSubnetsBtn" onclick="setMode('subnets')" class="px-2.5 py-1 rounded-md text-slate-400 hover:text-white transition-all">By Subnets</button>
+                  <button type="button" id="modeHostsBtn" onclick="setMode('hosts')" class="px-2.5 py-1 rounded-md text-slate-400 hover:text-white transition-all">By Hosts</button>
+                </div>
+              </div>
+
+              <!-- Mode 1: CIDR Slider + Dropdown -->
+              <div id="cidrModePanel" class="space-y-2.5">
+                <div class="flex items-center gap-3">
+                  <input 
+                    type="range" 
+                    id="cidrSlider" 
+                    min="8" 
+                    max="30" 
+                    value="24" 
+                    class="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-cyan-400"
+                    oninput="syncCidrFromSlider(this.value)"
+                  />
+                  <select id="cidrSelect" onchange="syncCidrFromSelect(this.value)" class="px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-cyan-300 font-mono text-sm font-semibold outline-none focus:border-cyan-400">
+                    <!-- Populated via JS -->
+                  </select>
+                </div>
+                <div class="flex justify-between text-[11px] font-mono text-slate-400">
+                  <span>/8 (Class A)</span>
+                  <span>/16 (Class B)</span>
+                  <span>/24 (Class C)</span>
+                  <span>/30</span>
+                </div>
+              </div>
+
+              <!-- Mode 2: Required Subnets -->
+              <div id="subnetsModePanel" class="hidden">
+                <div class="flex items-center gap-3">
+                  <input type="number" id="reqSubnetsInput" min="1" max="4194304" value="4" oninput="handleRequirementCalc()" class="w-full px-4 py-2.5 rounded-xl bg-navy-950 border border-slate-700 focus:border-cyan-400 text-white font-mono text-sm outline-none" />
+                  <span class="text-xs text-slate-400 whitespace-nowrap">required subnets</span>
+                </div>
+                <p id="subnetHint" class="text-[11px] text-cyan-300/90 mt-1.5 font-mono">Calculates closest CIDR relative to IP class default mask.</p>
+              </div>
+
+              <!-- Mode 3: Required Hosts -->
+              <div id="hostsModePanel" class="hidden">
+                <div class="flex items-center gap-3">
+                  <input type="number" id="reqHostsInput" min="2" max="16777214" value="50" oninput="handleRequirementCalc()" class="w-full px-4 py-2.5 rounded-xl bg-navy-950 border border-slate-700 focus:border-cyan-400 text-white font-mono text-sm outline-none" />
+                  <span class="text-xs text-slate-400 whitespace-nowrap">usable hosts/subnet</span>
+                </div>
+                <p id="hostHint" class="text-[11px] text-emerald-300/90 mt-1.5 font-mono">Formula: 2<sup>h</sup> - 2 &ge; Required Hosts</p>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="lg:col-span-3 flex lg:flex-col gap-2.5 lg:pt-6">
+              <button type="button" onclick="calculateAndDisplay()" class="flex-1 px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-semibold shadow-lg shadow-sky-600/20 transition-all">
+                Calculate
+              </button>
+              <button type="button" onclick="resetCalculator()" class="flex-1 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-sm font-medium transition-all">
+                Reset
+              </button>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Output Dashboard -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+          <!-- Card 1: IP Class & Scope -->
+          <div class="glass-card rounded-2xl p-4 hover:border-sky-500/40 transition-all">
+            <span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">IP Class & Scope</span>
+            <div id="outClass" class="text-xl font-bold text-sky-400 font-mono mt-1">Class C</div>
+            <div id="outScope" class="text-xs text-slate-300 mt-1">Private Range • Default /24</div>
+          </div>
+
+          <!-- Card 2: Network Address -->
+          <div class="glass-card rounded-2xl p-4 hover:border-cyan-500/40 transition-all">
+            <span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">Network Address</span>
+            <div id="outNetwork" class="text-xl font-bold text-white font-mono mt-1">192.168.1.0</div>
+            <div id="outCidr" class="text-xs text-cyan-400 font-mono mt-1">CIDR: /24</div>
+          </div>
+
+          <!-- Card 3: Usable Host Range -->
+          <div class="glass-card rounded-2xl p-4 hover:border-emerald-500/40 transition-all">
+            <span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">Usable Host Range</span>
+            <div id="outFirstHost" class="text-base font-bold text-emerald-400 font-mono mt-1">192.168.1.1</div>
+            <div id="outLastHost" class="text-base font-bold text-emerald-400 font-mono">192.168.1.254</div>
+          </div>
+
+          <!-- Card 4: Broadcast Address -->
+          <div class="glass-card rounded-2xl p-4 hover:border-amber-500/40 transition-all">
+            <span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">Broadcast Address</span>
+            <div id="outBroadcast" class="text-xl font-bold text-amber-300 font-mono mt-1">192.168.1.255</div>
+            <div id="outBlockSize" class="text-xs text-slate-400 mt-1">Block Size: 256</div>
+          </div>
+
+          <!-- Card 5: Subnet Mask -->
+          <div class="glass-card rounded-2xl p-4">
+            <span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">Subnet Mask</span>
+            <div id="outMask" class="text-lg font-bold text-slate-100 font-mono mt-1">255.255.255.0</div>
+          </div>
+
+          <!-- Card 6: Wildcard Mask -->
+          <div class="glass-card rounded-2xl p-4">
+            <span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">Wildcard Mask</span>
+            <div id="outWildcard" class="text-lg font-bold text-slate-100 font-mono mt-1">0.0.0.255</div>
+          </div>
+
+          <!-- Card 7: Total & Usable Hosts -->
+          <div class="glass-card rounded-2xl p-4">
+            <span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">Usable Hosts / Total IPs</span>
+            <div class="mt-1 flex items-baseline gap-2">
+              <span id="outUsableHosts" class="text-lg font-bold text-emerald-400 font-mono">254</span>
+              <span id="outTotalIps" class="text-xs text-slate-400 font-mono">/ 256 total</span>
+            </div>
+          </div>
+
+          <!-- Card 8: Subnets & Borrowed Bits -->
+          <div class="glass-card rounded-2xl p-4">
+            <span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">Subnets / Borrowed Bits</span>
+            <div class="mt-1 flex items-baseline gap-2">
+              <span id="outSubnets" class="text-lg font-bold text-cyan-400 font-mono">1</span>
+              <span id="outBorrowed" class="text-xs text-slate-400 font-mono">(0 borrowed bits)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 32-Bit Binary Representation Visualizer -->
+        <div class="glass-card rounded-2xl p-5 sm:p-6 mb-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div>
+              <h3 class="text-sm font-semibold text-white">32-Bit Binary Representation Visualizer</h3>
+              <p class="text-xs text-slate-400 mt-0.5">Color-coded breakdown of the IPv4 address bits.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 text-[11px] font-medium">
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-sky-500"></span> Network Bits (<span id="countNetBits">24</span>)</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-amber-400"></span> Subnet/Borrowed (<span id="countSubBits">0</span>)</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-400"></span> Host Bits (<span id="countHostBits">8</span>)</span>
+            </div>
+          </div>
+
+          <!-- Binary Octets Container -->
+          <div id="binaryVisualizer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 font-mono">
+            <!-- Populated dynamically via JS -->
+          </div>
+        </div>
+
+        <!-- Actions: Copy Summary & Expand Subnets Table -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <button type="button" onclick="toggleSubnetsTable()" id="toggleTableBtn" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 text-sm font-semibold flex items-center gap-2 transition-all">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+            </svg>
+            Show First 16 Subnets Table
+          </button>
+
+          <button type="button" onclick="copySummary()" class="px-5 py-2.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 text-sm font-semibold flex items-center gap-2 transition-all">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path>
+            </svg>
+            Copy Summary
+          </button>
+        </div>
+
+        <!-- Expandable Subnets Table -->
+        <div id="subnetsTableContainer" class="hidden glass-card rounded-2xl overflow-hidden border border-slate-800">
+          <div class="px-5 py-3.5 bg-slate-800/60 border-b border-slate-700/70 flex items-center justify-between">
+            <span class="text-xs font-mono uppercase tracking-wider text-slate-300 font-semibold">Subnets Breakdown (Up to First 16)</span>
+            <span id="tableInfoBadge" class="text-[11px] font-mono text-cyan-400"></span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-navy-950/70 text-slate-400 font-mono text-[11px] uppercase border-b border-slate-800">
+                  <th class="px-4 py-3">#</th>
+                  <th class="px-4 py-3">Network ID</th>
+                  <th class="px-4 py-3">First Usable IP</th>
+                  <th class="px-4 py-3">Last Usable IP</th>
+                  <th class="px-4 py-3">Broadcast ID</th>
+                </tr>
+              </thead>
+              <tbody id="subnetsTableBody" class="divide-y divide-slate-800/60 font-mono text-slate-200">
+                <!-- Populated dynamically via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        </div>
+
+<!-- IPv6 Panel -->
+        <div id="ipv6Panel" class="hidden" role="tabpanel" aria-labelledby="tabIpv6">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+            <div>
+              <span class="text-xs font-mono uppercase tracking-wider text-cyan-400 font-semibold">Interactive Lab Tool</span>
+              <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">IPv6 Subnetting Calculator</h2>
+              <p class="text-slate-400 text-sm mt-1">128-bit addressing with prefix, subnetting, and hextet visualization.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs text-slate-400 mr-1">Presets:</span>
+              <button type="button" onclick="applyV6Preset('2001:db8:abcd:12::1',64,64)" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-sky-600/30 border border-slate-700 hover:border-sky-500/60 text-xs font-mono text-sky-300 transition-all">Documentation /64</button>
+              <button type="button" onclick="applyV6Preset('2001:db8::',48,64)" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-cyan-600/30 border border-slate-700 hover:border-cyan-500/60 text-xs font-mono text-cyan-300 transition-all">Site /48 → /64</button>
+              <button type="button" onclick="applyV6Preset('fe80::1',64,64)" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-emerald-600/30 border border-slate-700 hover:border-emerald-500/60 text-xs font-mono text-emerald-300 transition-all">Link-Local</button>
+              <button type="button" onclick="applyV6Preset('fd00:1234::1',64,64)" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-amber-600/30 border border-slate-700 hover:border-amber-500/60 text-xs font-mono text-amber-300 transition-all">Unique Local</button>
+            </div>
+          </div>
+
+          <div class="glass-card-strong rounded-2xl p-5 sm:p-7 shadow-2xl mb-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              <div class="lg:col-span-4">
+                <label for="v6Input" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">IPv6 Address</label>
+                <div class="relative">
+                  <input type="text" id="v6Input" value="2001:db8:abcd:12::1" placeholder="e.g., 2001:db8::1" spellcheck="false" autocomplete="off"
+                    class="w-full px-4 py-3 pr-16 rounded-xl bg-navy-950 border border-slate-700 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 text-white font-mono text-sm sm:text-base outline-none transition-all" oninput="calculateV6()" />
+                  <span id="v6ValidBadge" class="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Valid</span>
+                </div>
+                <p id="v6Error" class="text-xs text-rose-400 mt-1.5 hidden">Please enter a valid IPv6 address (hex hextets, one :: allowed).</p>
+                <div class="mt-4 space-y-2 text-xs text-slate-300">
+                  <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Settings</span>
+                  <label class="flex items-center justify-between gap-3 px-3 py-2 rounded-lg bg-navy-950/70 border border-slate-800 cursor-pointer">Expanded address <input type="checkbox" id="v6ShowExpanded" checked onchange="calculateV6()" class="w-4 h-4 accent-cyan-400" /></label>
+                  <label class="flex items-center justify-between gap-3 px-3 py-2 rounded-lg bg-navy-950/70 border border-slate-800 cursor-pointer">Binary hextet visualizer <input type="checkbox" id="v6ShowBinary" checked onchange="calculateV6()" class="w-4 h-4 accent-cyan-400" /></label>
+                  <label class="flex items-center justify-between gap-3 px-3 py-2 rounded-lg bg-navy-950/70 border border-slate-800 cursor-pointer">Reverse DNS (ip6.arpa) <input type="checkbox" id="v6ShowReverse" onchange="calculateV6()" class="w-4 h-4 accent-cyan-400" /></label>
+                </div>
+              </div>
+
+              <div class="lg:col-span-5 space-y-5">
+                <div>
+                  <div class="flex items-center justify-between mb-2">
+                    <label for="v6PrefixSlider" class="text-xs font-semibold uppercase tracking-wider text-slate-300">Prefix Length</label>
+                    <select id="v6PrefixSelect" onchange="syncV6Prefix(this.value)" class="px-3 py-1.5 rounded-lg bg-navy-950 border border-slate-700 text-cyan-300 font-mono text-sm font-semibold outline-none focus:border-cyan-400"></select>
+                  </div>
+                  <input type="range" id="v6PrefixSlider" min="0" max="128" value="64" class="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-cyan-400" oninput="syncV6Prefix(this.value)" />
+                  <div class="flex justify-between text-[11px] font-mono text-slate-400 mt-1"><span>/0</span><span>/32 ISP</span><span>/48 Site</span><span>/64 LAN</span><span>/128 Host</span></div>
+                </div>
+                <div>
+                  <div class="flex items-center justify-between mb-2">
+                    <label for="v6NewPrefixSlider" class="text-xs font-semibold uppercase tracking-wider text-slate-300">Subnet To (New Prefix)</label>
+                    <select id="v6NewPrefixSelect" onchange="syncV6NewPrefix(this.value)" class="px-3 py-1.5 rounded-lg bg-navy-950 border border-slate-700 text-amber-300 font-mono text-sm font-semibold outline-none focus:border-amber-400"></select>
+                  </div>
+                  <input type="range" id="v6NewPrefixSlider" min="0" max="128" value="64" class="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-amber-400" oninput="syncV6NewPrefix(this.value)" />
+                  <p id="v6SubnetHint" class="text-[11px] text-amber-300/90 mt-1.5 font-mono">Same prefix — no subnetting.</p>
+                </div>
+              </div>
+
+              <div class="lg:col-span-3 flex lg:flex-col gap-2.5 lg:pt-6">
+                <button type="button" onclick="calculateV6()" class="flex-1 px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-semibold shadow-lg shadow-sky-600/20 transition-all">Calculate</button>
+                <button type="button" onclick="applyV6Preset('2001:db8:abcd:12::1',64,64);showToast('IPv6 calculator reset')" class="flex-1 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-sm font-medium transition-all">Reset</button>
+                <button type="button" onclick="copyV6Summary()" class="flex-1 px-4 py-2.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 text-sm font-semibold transition-all">Copy Summary</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            <div class="glass-card rounded-2xl p-4 hover:border-sky-500/40 transition-all">
+              <span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">Address Type</span>
+              <div id="v6OutType" class="text-lg font-bold text-sky-400 mt-1 break-words">Documentation</div>
+              <div id="v6OutTypeNote" class="text-xs text-slate-300 mt-1">2001:db8::/32</div>
+            </div>
+            <div class="glass-card rounded-2xl p-4 hover:border-cyan-500/40 transition-all sm:col-span-2">
+              <span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">Network Prefix</span>
+              <div id="v6OutNetwork" class="text-base sm:text-lg font-bold text-white font-mono mt-1 break-all">2001:db8:abcd:12::/64</div>
+              <div id="v6OutCompressed" class="text-xs text-cyan-400 font-mono mt-1 break-all">Compressed: 2001:db8:abcd:12::1</div>
+            </div>
+            <div class="glass-card rounded-2xl p-4 hover:border-emerald-500/40 transition-all">
+              <span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">Total Addresses</span>
+              <div id="v6OutTotal" class="text-base font-bold text-emerald-400 font-mono mt-1 break-all">2^64</div>
+              <div id="v6OutHostBits" class="text-xs text-slate-400 mt-1">64 host / interface bits</div>
+            </div>
+            <div class="glass-card rounded-2xl p-4 sm:col-span-2">
+              <span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">First Address</span>
+              <div id="v6OutFirst" class="text-sm sm:text-base font-bold text-slate-100 font-mono mt-1 break-all">—</div>
+            </div>
+            <div class="glass-card rounded-2xl p-4 sm:col-span-2">
+              <span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">Last Address</span>
+              <div id="v6OutLast" class="text-sm sm:text-base font-bold text-slate-100 font-mono mt-1 break-all">—</div>
+            </div>
+            <div class="glass-card rounded-2xl p-4">
+              <span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">Subnets Created</span>
+              <div id="v6OutSubnets" class="text-lg font-bold text-amber-300 font-mono mt-1 break-all">1</div>
+              <div id="v6OutSubnetBits" class="text-xs text-slate-400 mt-1">0 subnet bits</div>
+            </div>
+            <div class="glass-card rounded-2xl p-4">
+              <span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">Addresses / Subnet</span>
+              <div id="v6OutPerSubnet" class="text-base font-bold text-cyan-400 font-mono mt-1 break-all">2^64</div>
+              <div class="text-xs text-slate-400 mt-1">No broadcast in IPv6</div>
+            </div>
+            <div id="v6ExpandedCard" class="glass-card rounded-2xl p-4 sm:col-span-2">
+              <span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">Expanded Address</span>
+              <div id="v6OutExpanded" class="text-xs sm:text-sm font-bold text-slate-100 font-mono mt-1 break-all">—</div>
+            </div>
+            <div id="v6ReverseCard" class="glass-card rounded-2xl p-4 sm:col-span-2 lg:col-span-4 hidden">
+              <span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">Reverse DNS</span>
+              <div id="v6OutReverse" class="text-xs font-mono text-slate-200 mt-1 break-all">—</div>
+            </div>
+          </div>
+
+          <div id="v6BinaryCard" class="glass-card rounded-2xl p-5 sm:p-6 mb-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+              <div>
+                <h3 class="text-sm font-semibold text-white">128-Bit Hextet Visualizer</h3>
+                <p class="text-xs text-slate-400 mt-0.5">Eight 16-bit hextets, color-coded by prefix, subnet, and interface ID.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-3 text-[11px] font-medium">
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-sky-500"></span> Prefix (<span id="v6CountPrefix">64</span>)</span>
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-amber-400"></span> Subnet (<span id="v6CountSubnet">0</span>)</span>
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-400"></span> Interface ID (<span id="v6CountHost">64</span>)</span>
+              </div>
+            </div>
+            <div id="v6Visualizer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 font-mono"></div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <button type="button" onclick="toggleV6Table()" id="v6ToggleTableBtn" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 text-sm font-semibold transition-all">Show First 16 Subnets Table</button>
+            <span class="text-xs text-slate-400">Tip: subnet a /48 to /64 to create 65,536 LANs.</span>
+          </div>
+          <div id="v6TableContainer" class="hidden glass-card rounded-2xl overflow-hidden border border-slate-800">
+            <div class="px-5 py-3.5 bg-slate-800/60 border-b border-slate-700/70 flex items-center justify-between gap-3">
+              <span class="text-xs font-mono uppercase tracking-wider text-slate-300 font-semibold">IPv6 Subnets (First 16)</span>
+              <span id="v6TableInfo" class="text-[11px] font-mono text-cyan-400 text-right"></span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead><tr class="bg-navy-950/70 text-slate-400 font-mono text-[11px] uppercase border-b border-slate-800">
+                  <th class="px-4 py-3">#</th><th class="px-4 py-3">Subnet Prefix</th><th class="px-4 py-3">First Address</th><th class="px-4 py-3">Last Address</th>
+                </tr></thead>
+                <tbody id="v6TableBody" class="divide-y divide-slate-800/60 font-mono text-slate-200"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: Built-in Educational Reference / Cheat Sheet -->
+    <section id="guide" class="py-16 border-t border-slate-800/60 bg-navy-950/40">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-10">
+          <span class="text-xs font-mono uppercase tracking-wider text-cyan-400 font-semibold">40% Lecture / 60% Lab</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">IPv4 Subnetting Cheat Sheet</h2>
+          <p class="text-slate-400 text-sm mt-2">Quick reference for CCNA 200-301 exams and hands-on Packet Tracer labs.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Class A/B/C Reference Table -->
+          <div class="lg:col-span-7 glass-card rounded-2xl overflow-hidden">
+            <div class="px-5 py-3.5 bg-slate-800/60 border-b border-slate-700/70">
+              <h3 class="text-sm font-semibold text-white">IPv4 Address Classes (A, B, C)</h3>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs sm:text-sm">
+                <thead>
+                  <tr class="text-slate-400 font-mono text-[11px] uppercase border-b border-slate-800 bg-navy-950/60">
+                    <th class="px-4 py-3">Class</th>
+                    <th class="px-4 py-3">1st Octet Range</th>
+                    <th class="px-4 py-3">Default Mask</th>
+                    <th class="px-4 py-3">Private Range (RFC 1918)</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800/60 font-mono">
+                  <tr class="hover:bg-slate-800/30">
+                    <td class="px-4 py-3 font-bold text-sky-400">Class A</td>
+                    <td class="px-4 py-3 text-slate-200">1 – 126</td>
+                    <td class="px-4 py-3 text-slate-300">255.0.0.0 (/8)</td>
+                    <td class="px-4 py-3 text-emerald-300">10.0.0.0 – 10.255.255.255</td>
+                  </tr>
+                  <tr class="hover:bg-slate-800/30">
+                    <td class="px-4 py-3 font-bold text-cyan-400">Class B</td>
+                    <td class="px-4 py-3 text-slate-200">128 – 191</td>
+                    <td class="px-4 py-3 text-slate-300">255.255.0.0 (/16)</td>
+                    <td class="px-4 py-3 text-emerald-300">172.16.0.0 – 172.31.255.255</td>
+                  </tr>
+                  <tr class="hover:bg-slate-800/30">
+                    <td class="px-4 py-3 font-bold text-emerald-400">Class C</td>
+                    <td class="px-4 py-3 text-slate-200">192 – 223</td>
+                    <td class="px-4 py-3 text-slate-300">255.255.255.0 (/24)</td>
+                    <td class="px-4 py-3 text-emerald-300">192.168.0.0 – 192.168.255.255</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Core Formulas Card -->
+          <div class="lg:col-span-5 glass-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between">
+            <h3 class="text-sm font-semibold text-white mb-4">Core Subnetting Formulas</h3>
+            <div class="space-y-3 text-xs sm:text-sm">
+              <div class="p-3 rounded-xl bg-navy-950/80 border border-slate-800 flex items-center justify-between">
+                <span class="text-slate-300">Number of Subnets</span>
+                <span class="font-mono font-bold text-cyan-400">2<sup>n</sup></span>
+              </div>
+              <div class="p-3 rounded-xl bg-navy-950/80 border border-slate-800 flex items-center justify-between">
+                <span class="text-slate-300">Usable Hosts per Subnet</span>
+                <span class="font-mono font-bold text-emerald-400">2<sup>h</sup> &minus; 2</span>
+              </div>
+              <div class="p-3 rounded-xl bg-navy-950/80 border border-slate-800 flex items-center justify-between">
+                <span class="text-slate-300">Magic Number (Block Size)</span>
+                <span class="font-mono font-bold text-amber-300">256 &minus; Mask Octet</span>
+              </div>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-4">
+              Where <strong class="text-cyan-300">n</strong> = borrowed subnet bits, and <strong class="text-emerald-300">h</strong> = remaining host bits. Note: 127.0.0.0/8 is reserved for Loopback testing.
+            </p>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl overflow-hidden mt-6">
+          <div class="px-5 py-3.5 bg-slate-800/60 border-b border-slate-700/70">
+            <h3 class="text-sm font-semibold text-white">IPv6 Quick Reference</h3>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs sm:text-sm">
+              <thead><tr class="text-slate-400 font-mono text-[11px] uppercase border-b border-slate-800 bg-navy-950/60">
+                <th class="px-4 py-3">Type</th><th class="px-4 py-3">Prefix</th><th class="px-4 py-3">Use</th>
+              </tr></thead>
+              <tbody class="divide-y divide-slate-800/60 font-mono">
+                <tr class="hover:bg-slate-800/30"><td class="px-4 py-3 font-bold text-sky-400">Global Unicast</td><td class="px-4 py-3">2000::/3</td><td class="px-4 py-3 text-slate-300">Public Internet addresses</td></tr>
+                <tr class="hover:bg-slate-800/30"><td class="px-4 py-3 font-bold text-cyan-400">Link-Local</td><td class="px-4 py-3">fe80::/10</td><td class="px-4 py-3 text-slate-300">Same link only, auto-configured</td></tr>
+                <tr class="hover:bg-slate-800/30"><td class="px-4 py-3 font-bold text-emerald-400">Unique Local</td><td class="px-4 py-3">fc00::/7</td><td class="px-4 py-3 text-slate-300">Private addressing (like RFC 1918)</td></tr>
+                <tr class="hover:bg-slate-800/30"><td class="px-4 py-3 font-bold text-amber-300">Multicast</td><td class="px-4 py-3">ff00::/8</td><td class="px-4 py-3 text-slate-300">One-to-many (no broadcast in IPv6)</td></tr>
+                <tr class="hover:bg-slate-800/30"><td class="px-4 py-3 font-bold text-purple-300">Standard LAN</td><td class="px-4 py-3">/64</td><td class="px-4 py-3 text-slate-300">64-bit prefix + 64-bit interface ID (SLAAC)</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+        <!-- SECTION 4: Promotional Showcase — Programs, Collaborations & Achievements -->
+    <section id="programs" class="py-16 sm:py-20 border-t border-slate-800/60">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Achievements Strip -->
+        <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4 mb-16">
+          <div class="glass-card rounded-2xl p-4 text-center border-t-2 border-t-cyan-400">
+            <div class="text-2xl sm:text-3xl font-extrabold text-white font-mono">1st</div>
+            <div class="text-xs text-slate-300 mt-1">Globally (501 Academies)<br/><span class="text-cyan-400 font-medium">CyberCup 2026</span></div>
+          </div>
+          <div class="glass-card rounded-2xl p-4 text-center border-t-2 border-t-sky-400">
+            <div class="text-2xl sm:text-3xl font-extrabold text-white font-mono">2025</div>
+            <div class="text-xs text-slate-300 mt-1">Cisco Networking Academy<br/><span class="text-sky-400 font-medium">Premier Partner</span></div>
+          </div>
+          <div class="glass-card rounded-2xl p-4 text-center border-t-2 border-t-emerald-400">
+            <div class="text-2xl sm:text-3xl font-extrabold text-white font-mono">5,000+</div>
+            <div class="text-xs text-slate-300 mt-1">Students Registered<br/><span class="text-emerald-400 font-medium">Tech Awareness AJK</span></div>
+          </div>
+          <div class="glass-card rounded-2xl p-4 text-center border-t-2 border-t-amber-400">
+            <div class="text-2xl sm:text-3xl font-extrabold text-white font-mono">60,000+</div>
+            <div class="text-xs text-slate-300 mt-1">Community Followers<br/><span class="text-amber-300 font-medium">Network Professionals</span></div>
+          </div>
+          <div class="col-span-2 lg:col-span-1 glass-card rounded-2xl p-4 text-center border-t-2 border-t-purple-400">
+            <div class="text-2xl sm:text-3xl font-extrabold text-white font-mono">450+</div>
+            <div class="text-xs text-slate-300 mt-1">Cisco Certifications<br/><span class="text-purple-300 font-medium">SCO IT Awards</span></div>
+          </div>
+        </div>
+
+        <!-- Tracks & Programs -->
+        <div class="text-center max-w-2xl mx-auto mb-10">
+          <span class="text-xs font-mono uppercase tracking-wider text-cyan-400 font-semibold">Hands-on Training Methodology</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">Tracks & Cisco Programs</h2>
+          <p class="text-slate-400 text-sm mt-2">Delivered with our signature 40% lecture / 60% practical lab model using Cisco Packet Tracer, GNS3, and physical Cisco equipment.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-14">
+          <div class="glass-card rounded-2xl p-5 hover:border-sky-500/40 transition-all">
+            <h3 class="text-base font-bold text-white mb-1.5">CCNA 200-301 & CCNP</h3>
+            <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">Master IPv4/IPv6 subnetting, routing, switching, automation, and enterprise network design on live gear.</p>
+          </div>
+          <div class="glass-card rounded-2xl p-5 hover:border-cyan-500/40 transition-all">
+            <h3 class="text-base font-bold text-white mb-1.5">Network Security & CyberOps</h3>
+            <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">Threat detection, SOC operations, firewalls, VPNs, and ethical defense aligned with global CyberCup standards.</p>
+          </div>
+          <div class="glass-card rounded-2xl p-5 hover:border-emerald-500/40 transition-all">
+            <h3 class="text-base font-bold text-white mb-1.5">DevNet & Cloud Computing</h3>
+            <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">APIs, Python network automation, Infrastructure as Code, and modern cloud networking fundamentals.</p>
+          </div>
+          <div class="glass-card rounded-2xl p-5 hover:border-amber-500/40 transition-all">
+            <h3 class="text-base font-bold text-white mb-1.5">Artificial Intelligence</h3>
+            <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">Practical AI foundations and emerging tech integration designed for IT students and future engineers.</p>
+          </div>
+          <div class="glass-card rounded-2xl p-5 hover:border-purple-500/40 transition-all">
+            <h3 class="text-base font-bold text-white mb-1.5">IT Essentials</h3>
+            <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">Computer hardware, OS installation, troubleshooting, and core networking basics for beginners.</p>
+          </div>
+          <div class="glass-card rounded-2xl p-5 border-cyan-500/30 bg-cyan-950/20">
+            <h3 class="text-base font-bold text-cyan-300 mb-1.5">Strategic Collaborations</h3>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">ARSC (Cisco ASC/ITC), SCO Software Technology Parks (Mirpur, Kotli, Bhimber, Dadyal, Islamgarh, Chakswari), PGC & TEVTA AJK.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: About the Founder & Instructor -->
+    <section id="founder" class="py-16 border-t border-slate-800/60 bg-navy-950/50">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="glass-card-strong rounded-3xl p-6 sm:p-10">
+          <div class="flex flex-col md:flex-row items-center md:items-start gap-8">
+            <!-- Avatar Monogram -->
+            <div class="w-24 h-24 sm:w-28 sm:h-28 shrink-0 rounded-2xl bg-gradient-to-br from-sky-500 via-cyan-500 to-emerald-500 flex items-center justify-center shadow-2xl shadow-cyan-500/20">
+              <span class="text-3xl sm:text-4xl font-extrabold text-navy-950 font-mono">AM</span>
+            </div>
+
+            <!-- Bio Content -->
+            <div class="flex-1 text-center md:text-left">
+              <span class="text-xs font-mono uppercase tracking-wider text-cyan-400 font-semibold">Founder & Lead Instructor</span>
+              <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">Engr. Ahmed Malik</h2>
+              <p class="text-sm text-sky-300 font-medium mt-1">
+                Engr. Ahmed Malik - Advisor to Cisco ASC/ITC &bull; Network Professionals &bull; Cisco Master Trainer &amp; CCAI &bull; Director, Technology Awareness Program (AJK)
+              </p>
+
+              <p class="text-sm text-slate-300 mt-4 leading-relaxed">
+                Dedicated to empowering students and IT professionals across Azad Jammu &amp; Kashmir, Pakistan, and worldwide with industry-grade networking, cybersecurity, and cloud skills through practical, lab-driven education.
+              </p>
+
+              <div class="mt-5 flex flex-col sm:flex-row items-center md:items-start gap-3 text-xs text-slate-400 font-mono">
+                <div class="flex items-center gap-1.5">
+                  <svg class="w-4 h-4 text-cyan-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                  </svg>
+                  SCO Software Technology Park, Kalyal Chowk, Allama Iqbal Road, Mirpur, AJK &amp; Online Worldwide
+                </div>
+              </div>
+
+              <!-- Domains & Social Links -->
+              <div class="mt-6 flex flex-wrap items-center justify-center md:justify-start gap-2.5">
+                <a href="https://networksprofessional.com" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-mono text-cyan-300 transition-all">networksprofessional.com</a>
+                <a href="https://networkprofessionals.com" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-mono text-sky-300 transition-all">networkprofessionals.com</a>
+                <a href="https://www.youtube.com/@NetworksProfessionals" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-rose-600/30 border border-slate-700 text-xs text-slate-200 transition-all">YouTube</a>
+                <a href="https://www.facebook.com/NetworksProfessionals" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-blue-600/30 border border-slate-700 text-xs text-slate-200 transition-all">Facebook</a>
+                <a href="https://networkprofessionals.github.io/admissions/" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-sky-600/30 border border-slate-700 text-xs text-slate-200 transition-all">Admissions</a>
+                <a href="https://www.instagram.com/networkprofessionals/" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-pink-600/30 border border-slate-700 text-xs text-slate-200 transition-all">Instagram</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- SECTION 6: Footer -->
+  <footer class="border-t border-slate-800/80 bg-navy-950 py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+      <div>
+        &copy; 2026 <strong class="text-white">Network Professionals</strong> / <strong class="text-cyan-400">Engr. Ahmed Malik</strong>. All rights reserved.
+      </div>
+      <div class="flex items-center gap-4">
+        <a href="#calculator" class="hover:text-white transition-colors">Calculator</a>
+        <a href="#guide" class="hover:text-white transition-colors">Guide</a>
+        <a href="#programs" class="hover:text-white transition-colors">Programs</a>
+        <span class="px-2.5 py-1 rounded bg-slate-800/80 border border-slate-700/70 font-mono text-[10px] text-emerald-400">
+          100% Browser-Based • IPv4 + IPv6
+        </span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Interactive Subnetting Engine (JavaScript) -->
+  <script>
+    // Global state
+    let currentMode = 'cidr';
+    let lastCalculation = null;
+
+    // Populate CIDR dropdown from /8 to /30
+    function initCidrDropdown() {
+      const select = document.getElementById('cidrSelect');
+      select.innerHTML = '';
+      for (let i = 8; i <= 30; i++) {
+        const option = document.createElement('option');
+        option.value = i;
+        option.textContent = `/${i} (${intToIp(cidrToMaskInt(i))})`;
+        if (i === 24) option.selected = true;
+        select.appendChild(option);
+      }
+    }
+
+    // Unsigned 32-bit IPv4 conversion helpers
+    function ipToInt(ip) {
+      const parts = ip.trim().split('.');
+      if (parts.length !== 4) return null;
+      let result = 0;
+      for (let i = 0; i < 4; i++) {
+        if (!/^\d+$/.test(parts[i])) return null;
+        const octet = parseInt(parts[i], 10);
+        if (octet < 0 || octet > 255) return null;
+        result = ((result << 8) | octet) >>> 0;
+      }
+      return result;
+    }
+
+    function intToIp(int) {
+      return [
+        (int >>> 24) & 255,
+        (int >>> 16) & 255,
+        (int >>> 8) & 255,
+        int & 255
+      ].join('.');
+    }
+
+    function cidrToMaskInt(cidr) {
+      if (cidr === 0) return 0;
+      return (0xffffffff << (32 - cidr)) >>> 0;
+    }
+
+    function getIpClassInfo(firstOctet) {
+      if (firstOctet >= 1 && firstOctet <= 126) {
+        return { name: 'Class A', defaultCidr: 8, isPrivate: firstOctet === 10 };
+      }
+      if (firstOctet === 127) {
+        return { name: 'Loopback', defaultCidr: 8, isPrivate: true };
+      }
+      if (firstOctet >= 128 && firstOctet <= 191) {
+        return { name: 'Class B', defaultCidr: 16, isPrivate: false };
+      }
+      if (firstOctet >= 192 && firstOctet <= 223) {
+        return { name: 'Class C', defaultCidr: 24, isPrivate: false };
+      }
+      if (firstOctet >= 224 && firstOctet <= 239) {
+        return { name: 'Class D (Multicast)', defaultCidr: 24, isPrivate: false };
+      }
+      return { name: 'Class E (Experimental)', defaultCidr: 24, isPrivate: false };
+    }
+
+    function detectPrivateScope(ipInt) {
+      const o1 = (ipInt >>> 24) & 255;
+      const o2 = (ipInt >>> 16) & 255;
+      if (o1 === 10) return 'Private (RFC 1918)';
+      if (o1 === 172 && o2 >= 16 && o2 <= 31) return 'Private (RFC 1918)';
+      if (o1 === 192 && o2 === 168) return 'Private (RFC 1918)';
+      if (o1 === 127) return 'Loopback Reserved';
+      return 'Public IPv4';
+    }
+
+    // Mode Switching
+    function setMode(mode) {
+      currentMode = mode;
+      const buttons = {
+        cidr: document.getElementById('modeCidrBtn'),
+        subnets: document.getElementById('modeSubnetsBtn'),
+        hosts: document.getElementById('modeHostsBtn')
+      };
+      const panels = {
+        cidr: document.getElementById('cidrModePanel'),
+        subnets: document.getElementById('subnetsModePanel'),
+        hosts: document.getElementById('hostsModePanel')
+      };
+
+      Object.keys(buttons).forEach(k => {
+        if (k === mode) {
+          buttons[k].className = 'px-2.5 py-1 rounded-md bg-cyan-500 text-navy-950 font-semibold transition-all';
+          panels[k].classList.remove('hidden');
+        } else {
+          buttons[k].className = 'px-2.5 py-1 rounded-md text-slate-400 hover:text-white transition-all';
+          panels[k].classList.add('hidden');
+        }
+      });
+
+      if (mode === 'cidr') {
+        calculateAndDisplay();
+      } else {
+        handleRequirementCalc();
+      }
+    }
+
+    function syncCidrFromSlider(val) {
+      document.getElementById('cidrSelect').value = val;
+      calculateAndDisplay();
+    }
+
+    function syncCidrFromSelect(val) {
+      document.getElementById('cidrSlider').value = val;
+      calculateAndDisplay();
+    }
+
+    function applyPreset(ip, cidr) {
+      document.getElementById('ipInput').value = ip;
+      setMode('cidr');
+      document.getElementById('cidrSlider').value = cidr;
+      document.getElementById('cidrSelect').value = cidr;
+      calculateAndDisplay();
+    }
+
+    function resetCalculator() {
+      applyPreset('192.168.1.0', 24);
+      showToast('Calculator reset to 192.168.1.0/24');
+    }
+
+    function handleRealTimeUpdate() {
+      if (currentMode === 'cidr') {
+        calculateAndDisplay();
+      } else {
+        handleRequirementCalc();
+      }
+    }
+
+    function handleRequirementCalc() {
+      const ipStr = document.getElementById('ipInput').value;
+      const ipInt = ipToInt(ipStr);
+      if (ipInt === null) {
+        calculateAndDisplay();
+        return;
+      }
+      const firstOctet = (ipInt >>> 24) & 255;
+      const classInfo = getIpClassInfo(firstOctet);
+
+      let targetCidr = classInfo.defaultCidr;
+
+      if (currentMode === 'subnets') {
+        const reqSubnets = Math.max(1, parseInt(document.getElementById('reqSubnetsInput').value, 10) || 1);
+        const borrowed = Math.ceil(Math.log2(reqSubnets));
+        targetCidr = Math.min(30, Math.max(8, classInfo.defaultCidr + borrowed));
+        document.getElementById('subnetHint').textContent = `Borrowed ${borrowed} bits from ${classInfo.name} default /${classInfo.defaultCidr} → /${targetCidr}`;
+      } else if (currentMode === 'hosts') {
+        const reqHosts = Math.max(2, parseInt(document.getElementById('reqHostsInput').value, 10) || 2);
+        const hostBits = Math.ceil(Math.log2(reqHosts + 2));
+        targetCidr = Math.min(30, Math.max(8, 32 - hostBits));
+        document.getElementById('hostHint').textContent = `Needs ${hostBits} host bits → /${targetCidr} (${(Math.pow(2, hostBits) - 2).toLocaleString()} usable hosts)`;
+      }
+
+      document.getElementById('cidrSlider').value = targetCidr;
+      document.getElementById('cidrSelect').value = targetCidr;
+      calculateAndDisplay();
+    }
+
+    // Main Calculation Engine
+    function calculateAndDisplay() {
+      const ipStr = document.getElementById('ipInput').value;
+      const ipInt = ipToInt(ipStr);
+      const errorEl = document.getElementById('ipError');
+      const badgeEl = document.getElementById('validBadge');
+
+      if (ipInt === null) {
+        errorEl.classList.remove('hidden');
+        badgeEl.textContent = 'Invalid';
+        badgeEl.className = 'absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-mono px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30';
+        return;
+      }
+
+      errorEl.classList.add('hidden');
+      badgeEl.textContent = 'Valid';
+      badgeEl.className = 'absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+
+      const cidr = parseInt(document.getElementById('cidrSelect').value, 10);
+      const maskInt = cidrToMaskInt(cidr);
+      const wildcardInt = (~maskInt) >>> 0;
+      const networkInt = (ipInt & maskInt) >>> 0;
+      const broadcastInt = (networkInt | wildcardInt) >>> 0;
+
+      const totalIps = Math.pow(2, 32 - cidr);
+      const usableHosts = totalIps >= 2 ? totalIps - 2 : 0;
+      const firstHostInt = totalIps >= 2 ? (networkInt + 1) >>> 0 : networkInt;
+      const lastHostInt = totalIps >= 2 ? (broadcastInt - 1) >>> 0 : broadcastInt;
+
+      const firstOctet = (ipInt >>> 24) & 255;
+      const classInfo = getIpClassInfo(firstOctet);
+      const scopeText = detectPrivateScope(ipInt);
+
+      const borrowedBits = Math.max(0, cidr - classInfo.defaultCidr);
+      const subnetsCount = cidr >= classInfo.defaultCidr ? Math.pow(2, borrowedBits) : 1;
+
+      // Update DOM outputs
+      document.getElementById('outClass').textContent = classInfo.name;
+      document.getElementById('outScope').textContent = `${scopeText} • Default /${classInfo.defaultCidr}`;
+      document.getElementById('outNetwork').textContent = intToIp(networkInt);
+      document.getElementById('outCidr').textContent = `CIDR: /${cidr}`;
+      document.getElementById('outFirstHost').textContent = intToIp(firstHostInt);
+      document.getElementById('outLastHost').textContent = intToIp(lastHostInt);
+      document.getElementById('outBroadcast').textContent = intToIp(broadcastInt);
+      document.getElementById('outBlockSize').textContent = `Block Size: ${totalIps.toLocaleString()}`;
+      document.getElementById('outMask').textContent = intToIp(maskInt);
+      document.getElementById('outWildcard').textContent = intToIp(wildcardInt);
+      document.getElementById('outUsableHosts').textContent = usableHosts.toLocaleString();
+      document.getElementById('outTotalIps').textContent = `/ ${totalIps.toLocaleString()} total`;
+      document.getElementById('outSubnets').textContent = subnetsCount.toLocaleString();
+      document.getElementById('outBorrowed').textContent = `(${borrowedBits} borrowed bit${borrowedBits === 1 ? '' : 's'})`;
+
+      // Update Binary Visualizer
+      renderBinaryVisualizer(ipInt, classInfo.defaultCidr, cidr);
+
+      // Save state for copy & table
+      lastCalculation = {
+        ip: intToIp(ipInt),
+        cidr,
+        classInfo,
+        scopeText,
+        networkInt,
+        broadcastInt,
+        firstHostInt,
+        lastHostInt,
+        mask: intToIp(maskInt),
+        wildcard: intToIp(wildcardInt),
+        totalIps,
+        usableHosts,
+        subnetsCount,
+        borrowedBits
+      };
+
+      // Update table if currently visible
+      if (!document.getElementById('subnetsTableContainer').classList.contains('hidden')) {
+        renderSubnetsTable();
+      }
+    }
+
+    function renderBinaryVisualizer(ipInt, defaultCidr, cidr) {
+      const container = document.getElementById('binaryVisualizer');
+      container.innerHTML = '';
+
+      const netBitsCount = Math.min(defaultCidr, cidr);
+      const subBitsCount = Math.max(0, cidr - defaultCidr);
+      const hostBitsCount = 32 - cidr;
+
+      document.getElementById('countNetBits').textContent = netBitsCount;
+      document.getElementById('countSubBits').textContent = subBitsCount;
+      document.getElementById('countHostBits').textContent = hostBitsCount;
+
+      const binaryStr = ipInt.toString(2).padStart(32, '0');
+
+      for (let o = 0; o < 4; o++) {
+        const octetVal = (ipInt >>> (24 - o * 8)) & 255;
+        const octetDiv = document.createElement('div');
+        octetDiv.className = 'p-3 rounded-xl bg-navy-950/90 border border-slate-800';
+
+        let bitsHtml = '<div class="grid grid-cols-8 gap-1 mt-1.5">';
+        for (let b = 0; b < 8; b++) {
+          const bitIndex = o * 8 + b;
+          const bitChar = binaryStr[bitIndex];
+          let colorClass = 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'; // Host bit
+          if (bitIndex < netBitsCount) {
+            colorClass = 'bg-sky-500/20 text-sky-300 border-sky-500/40'; // Network bit
+          } else if (bitIndex < cidr) {
+            colorClass = 'bg-amber-400/20 text-amber-300 border-amber-400/40'; // Borrowed/Subnet bit
+          }
+          bitsHtml += `<span class="text-center text-xs sm:text-sm py-1 rounded border font-semibold ${colorClass}">${bitChar}</span>`;
+        }
+        bitsHtml += '</div>';
+
+        octetDiv.innerHTML = `
+          <div class="flex items-center justify-between text-[11px] text-slate-400">
+            <span>Octet ${o + 1}</span>
+            <span class="text-white font-bold">${octetVal}</span>
+          </div>
+          ${bitsHtml}
+        `;
+        container.appendChild(octetDiv);
+      }
+    }
+
+    function toggleSubnetsTable() {
+      const container = document.getElementById('subnetsTableContainer');
+      const btn = document.getElementById('toggleTableBtn');
+      const isHidden = container.classList.contains('hidden');
+      if (isHidden) {
+        container.classList.remove('hidden');
+        btn.innerHTML = `
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"></path>
+          </svg>
+          Hide Subnets Table`;
+        renderSubnetsTable();
+      } else {
+        container.classList.add('hidden');
+        btn.innerHTML = `
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+          </svg>
+          Show First 16 Subnets Table`;
+      }
+    }
+
+    function renderSubnetsTable() {
+      if (!lastCalculation) return;
+      const tbody = document.getElementById('subnetsTableBody');
+      tbody.innerHTML = '';
+
+      const { networkInt, totalIps, cidr, classInfo } = lastCalculation;
+      const classMaskInt = cidrToMaskInt(classInfo.defaultCidr);
+      const baseNetInt = (networkInt & classMaskInt) >>> 0;
+      const totalSubnets = Math.max(1, Math.pow(2, Math.max(0, cidr - classInfo.defaultCidr)));
+      const rowsToShow = Math.min(16, totalSubnets);
+
+      document.getElementById('tableInfoBadge').textContent = `Showing ${rowsToShow} of ${totalSubnets.toLocaleString()} subnets`;
+
+      for (let i = 0; i < rowsToShow; i++) {
+        const subNet = (baseNetInt + i * totalIps) >>> 0;
+        const subBroad = (subNet + totalIps - 1) >>> 0;
+        const firstH = (subNet + 1) >>> 0;
+        const lastH = (subBroad - 1) >>> 0;
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-800/40 transition-colors';
+        tr.innerHTML = `
+          <td class="px-4 py-2.5 text-slate-400">#${i + 1}</td>
+          <td class="px-4 py-2.5 text-cyan-300 font-semibold">${intToIp(subNet)}/${cidr}</td>
+          <td class="px-4 py-2.5 text-emerald-300">${intToIp(firstH)}</td>
+          <td class="px-4 py-2.5 text-emerald-300">${intToIp(lastH)}</td>
+          <td class="px-4 py-2.5 text-amber-300">${intToIp(subBroad)}</td>
+        `;
+        tbody.appendChild(tr);
+      }
+    }
+
+    function copySummary() {
+      if (!lastCalculation) return;
+      const c = lastCalculation;
+      const text = [
+        '=== Network Professionals — IPv4 Subnet Summary ===',
+        `Input IP:          ${c.ip}/${c.cidr}`,
+        `IP Class:          ${c.classInfo.name} (${c.scopeText})`,
+        `Network Address:   ${intToIp(c.networkInt)}`,
+        `First Usable Host: ${intToIp(c.firstHostInt)}`,
+        `Last Usable Host:  ${intToIp(c.lastHostInt)}`,
+        `Broadcast Address: ${intToIp(c.broadcastInt)}`,
+        `Subnet Mask:       ${c.mask}`,
+        `Wildcard Mask:     ${c.wildcard}`,
+        `Usable Hosts:      ${c.usableHosts.toLocaleString()} / ${c.totalIps.toLocaleString()} total`,
+        `Subnets:           ${c.subnetsCount.toLocaleString()} (${c.borrowedBits} borrowed bits)`,
+        'Generated by: Network Professionals | Engr. Ahmed Malik - Advisor to Cisco ASC/ITC'
+      ].join('\n');
+
+      // Use execCommand fallback for reliable clipboard copy in iFrames
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Subnet summary copied to clipboard!');
+      } catch (err) {
+        showToast('Unable to copy summary.');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMessage').textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2600);
+    }
+
+    // ================= IPv6 Calculator =================
+    // === IPv6 PURE START ===
+    function parseIPv6(str) {
+      if (typeof str !== 'string') return null;
+      let s = str.trim().toLowerCase();
+      if (!s) return null;
+      // Embedded IPv4 tail, e.g. ::ffff:192.0.2.1
+      if (s.includes('.')) {
+        const idx = s.lastIndexOf(':');
+        if (idx < 0) return null;
+        const v4 = s.slice(idx + 1).split('.');
+        if (v4.length !== 4 || v4.some(p => !/^\d+$/.test(p) || +p > 255 || (p.length > 1 && p[0] === '0'))) return null;
+        const hi = ((+v4[0] << 8) | +v4[1]).toString(16);
+        const lo = ((+v4[2] << 8) | +v4[3]).toString(16);
+        s = s.slice(0, idx + 1) + hi + ':' + lo;
+      }
+      const dc = s.split('::');
+      if (dc.length > 2) return null;
+      let groups;
+      if (dc.length === 2) {
+        const left = dc[0] ? dc[0].split(':') : [];
+        const right = dc[1] ? dc[1].split(':') : [];
+        if (left.length + right.length > 7) return null;
+        groups = [...left, ...Array(8 - left.length - right.length).fill('0'), ...right];
+      } else {
+        groups = s.split(':');
+        if (groups.length !== 8) return null;
+      }
+      if (groups.some(g => !/^[0-9a-f]{1,4}$/.test(g))) return null;
+      return groups.map(g => parseInt(g, 16));
+    }
+    function v6GroupsToBigInt(groups) {
+      return groups.reduce((acc, g) => (acc << 16n) | BigInt(g), 0n);
+    }
+    function v6BigIntToGroups(n) {
+      const out = [];
+      for (let i = 7; i >= 0; i--) out.push(Number((n >> BigInt(i * 16)) & 0xffffn));
+      return out;
+    }
+    function formatIPv6Expanded(groups) {
+      return groups.map(g => g.toString(16).padStart(4, '0')).join(':');
+    }
+    function formatIPv6(groups) {
+      // RFC 5952: compress longest run of >=2 zero hextets (first if tied)
+      let bestStart = -1, bestLen = 0, curStart = -1, curLen = 0;
+      for (let i = 0; i < 8; i++) {
+        if (groups[i] === 0) { if (curStart < 0) curStart = i; curLen++; if (curLen > bestLen) { bestLen = curLen; bestStart = curStart; } }
+        else { curStart = -1; curLen = 0; }
+      }
+      const hex = groups.map(g => g.toString(16));
+      if (bestLen < 2) return hex.join(':');
+      const left = hex.slice(0, bestStart).join(':');
+      const right = hex.slice(bestStart + bestLen).join(':');
+      return left + '::' + right;
+    }
+    function ipv6Type(groups) {
+      const n = v6GroupsToBigInt(groups);
+      if (n === 0n) return ['Unspecified', '::/128'];
+      if (n === 1n) return ['Loopback', '::1/128'];
+      const g0 = groups[0];
+      if ((g0 & 0xffc0) === 0xfe80) return ['Link-Local', 'fe80::/10'];
+      if ((g0 & 0xfe00) === 0xfc00) return ['Unique Local (ULA)', 'fc00::/7'];
+      if ((g0 & 0xff00) === 0xff00) return ['Multicast', 'ff00::/8'];
+      if (g0 === 0x2001 && groups[1] === 0x0db8) return ['Documentation', '2001:db8::/32 — examples only'];
+      if ((g0 & 0xe000) === 0x2000) return ['Global Unicast', '2000::/3'];
+      return ['Reserved / Special', 'See IANA special-purpose registry'];
+    }
+    function ipv6Reverse(groups) {
+      return formatIPv6Expanded(groups).replace(/:/g, '').split('').reverse().join('.') + '.ip6.arpa';
+    }
+    function v6Mask(prefix) {
+      if (prefix === 0) return 0n;
+      return ((1n << BigInt(prefix)) - 1n) << BigInt(128 - prefix);
+    }
+    function calcIPv6(address, prefix, newPrefix) {
+      const groups = parseIPv6(address);
+      if (!groups) return null;
+      prefix = Math.max(0, Math.min(128, prefix | 0));
+      newPrefix = Math.max(prefix, Math.min(128, newPrefix | 0));
+      const addr = v6GroupsToBigInt(groups);
+      const network = addr & v6Mask(prefix);
+      const hostBits = 128 - prefix;
+      const last = network | ((1n << BigInt(hostBits)) - 1n);
+      const subnetBits = newPrefix - prefix;
+      const subnets = [];
+      const count = Math.min(16, Number(1n << BigInt(Math.min(subnetBits, 4))));
+      const subnetSize = 1n << BigInt(128 - newPrefix);
+      for (let i = 0; i < count; i++) {
+        const base = network + BigInt(i) * subnetSize;
+        subnets.push({
+          prefix: formatIPv6(v6BigIntToGroups(base)) + '/' + newPrefix,
+          first: formatIPv6(v6BigIntToGroups(base)),
+          last: formatIPv6(v6BigIntToGroups(base + subnetSize - 1n))
+        });
+      }
+      const [type, typeNote] = ipv6Type(groups);
+      return {
+        groups, prefix, newPrefix, subnetBits, hostBits, type, typeNote,
+        compressed: formatIPv6(groups),
+        expanded: formatIPv6Expanded(groups),
+        network: formatIPv6(v6BigIntToGroups(network)) + '/' + prefix,
+        first: formatIPv6(v6BigIntToGroups(network)),
+        last: formatIPv6(v6BigIntToGroups(last)),
+        total: 1n << BigInt(hostBits),
+        subnetCount: 1n << BigInt(subnetBits),
+        perSubnet: 1n << BigInt(128 - newPrefix),
+        reverse: ipv6Reverse(groups),
+        subnets
+      };
+    }
+    function formatBigCount(n) {
+      const s = n.toString();
+      if (s.length <= 21) return Number(n).toLocaleString('en-US');
+      return '2^' + (s.length ? Math.round(Math.log2(Number(s.slice(0, 15))) + (s.length - 15) * Math.log2(10)) : 0) + ' ≈ ' + s[0] + '.' + s.slice(1, 3) + '×10^' + (s.length - 1);
+    }
+    // === IPv6 PURE END ===
+
+    let lastV6 = null;
+    function switchCalcTab(which) {
+      const v4 = document.getElementById('ipv4Panel');
+      const v6 = document.getElementById('ipv6Panel');
+      const t4 = document.getElementById('tabIpv4');
+      const t6 = document.getElementById('tabIpv6');
+      const active = 'flex-1 sm:flex-none px-6 py-2.5 rounded-xl bg-gradient-to-r from-sky-600 to-cyan-500 text-white text-sm font-bold shadow-lg shadow-cyan-500/20 transition-all';
+      const idle = 'flex-1 sm:flex-none px-6 py-2.5 rounded-xl text-slate-300 hover:text-white text-sm font-semibold transition-all';
+      const showV6 = which === 'ipv6';
+      v4.classList.toggle('hidden', showV6);
+      v6.classList.toggle('hidden', !showV6);
+      t4.className = showV6 ? idle : active;
+      t6.className = showV6 ? active : idle;
+      t4.setAttribute('aria-selected', String(!showV6));
+      t6.setAttribute('aria-selected', String(showV6));
+      if (showV6) calculateV6();
+    }
+    function initV6Dropdowns() {
+      [['v6PrefixSelect', 64], ['v6NewPrefixSelect', 64]].forEach(([id, def]) => {
+        const sel = document.getElementById(id);
+        sel.innerHTML = '';
+        for (let i = 0; i <= 128; i++) {
+          const o = document.createElement('option');
+          o.value = i; o.textContent = '/' + i;
+          if (i === def) o.selected = true;
+          sel.appendChild(o);
+        }
+      });
+    }
+    function syncV6Prefix(v) {
+      document.getElementById('v6PrefixSlider').value = v;
+      document.getElementById('v6PrefixSelect').value = v;
+      const np = document.getElementById('v6NewPrefixSelect');
+      if (+np.value < +v) { np.value = v; document.getElementById('v6NewPrefixSlider').value = v; }
+      calculateV6();
+    }
+    function syncV6NewPrefix(v) {
+      const p = +document.getElementById('v6PrefixSelect').value;
+      if (+v < p) v = p;
+      document.getElementById('v6NewPrefixSlider').value = v;
+      document.getElementById('v6NewPrefixSelect').value = v;
+      calculateV6();
+    }
+    function applyV6Preset(addr, prefix, newPrefix) {
+      document.getElementById('v6Input').value = addr;
+      document.getElementById('v6PrefixSlider').value = prefix;
+      document.getElementById('v6PrefixSelect').value = prefix;
+      document.getElementById('v6NewPrefixSlider').value = newPrefix;
+      document.getElementById('v6NewPrefixSelect').value = newPrefix;
+      calculateV6();
+    }
+    function calculateV6() {
+      const input = document.getElementById('v6Input');
+      if (!input) return;
+      const prefix = +document.getElementById('v6PrefixSelect').value;
+      const newPrefix = +document.getElementById('v6NewPrefixSelect').value;
+      const r = calcIPv6(input.value, prefix, newPrefix);
+      const badge = document.getElementById('v6ValidBadge');
+      const err = document.getElementById('v6Error');
+      if (!r) {
+        err.classList.remove('hidden');
+        badge.textContent = 'Invalid';
+        badge.className = 'absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-mono px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30';
+        return;
+      }
+      err.classList.add('hidden');
+      badge.textContent = 'Valid';
+      badge.className = 'absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+      lastV6 = r;
+      const set = (id, txt) => { document.getElementById(id).textContent = txt; };
+      set('v6OutType', r.type);
+      set('v6OutTypeNote', r.typeNote);
+      set('v6OutNetwork', r.network);
+      set('v6OutCompressed', 'Compressed: ' + r.compressed);
+      set('v6OutTotal', formatBigCount(r.total));
+      set('v6OutHostBits', r.hostBits + ' host / interface bits');
+      set('v6OutFirst', r.first);
+      set('v6OutLast', r.last);
+      set('v6OutSubnets', formatBigCount(r.subnetCount));
+      set('v6OutSubnetBits', r.subnetBits + ' subnet bit' + (r.subnetBits === 1 ? '' : 's') + ' (/' + r.prefix + ' → /' + r.newPrefix + ')');
+      set('v6OutPerSubnet', formatBigCount(r.perSubnet));
+      set('v6OutExpanded', r.expanded);
+      set('v6OutReverse', r.reverse);
+      set('v6SubnetHint', r.subnetBits === 0
+        ? 'Same prefix — no subnetting. Increase to create subnets.'
+        : 'Borrowed ' + r.subnetBits + ' bits → ' + formatBigCount(r.subnetCount) + ' subnets of /' + r.newPrefix + '.');
+      document.getElementById('v6ExpandedCard').classList.toggle('hidden', !document.getElementById('v6ShowExpanded').checked);
+      document.getElementById('v6BinaryCard').classList.toggle('hidden', !document.getElementById('v6ShowBinary').checked);
+      document.getElementById('v6ReverseCard').classList.toggle('hidden', !document.getElementById('v6ShowReverse').checked);
+      renderV6Visualizer(r);
+      if (!document.getElementById('v6TableContainer').classList.contains('hidden')) renderV6Table(r);
+    }
+    function renderV6Visualizer(r) {
+      document.getElementById('v6CountPrefix').textContent = r.prefix;
+      document.getElementById('v6CountSubnet').textContent = r.subnetBits;
+      document.getElementById('v6CountHost').textContent = 128 - r.newPrefix;
+      const c = document.getElementById('v6Visualizer');
+      c.innerHTML = '';
+      r.groups.forEach((g, hi) => {
+        const div = document.createElement('div');
+        div.className = 'p-3 rounded-xl bg-navy-950/90 border border-slate-800';
+        let bits = '<div class="grid grid-cols-8 gap-1 mt-1.5">';
+        for (let b = 0; b < 16; b++) {
+          const bitIndex = hi * 16 + b;
+          const bit = (g >> (15 - b)) & 1;
+          let cls = 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
+          if (bitIndex < r.prefix) cls = 'bg-sky-500/20 text-sky-300 border-sky-500/40';
+          else if (bitIndex < r.newPrefix) cls = 'bg-amber-400/20 text-amber-300 border-amber-400/40';
+          bits += '<span class="text-center text-[10px] leading-5 rounded border ' + cls + '">' + bit + '</span>';
+        }
+        bits += '</div>';
+        div.innerHTML = '<div class="flex items-center justify-between"><span class="text-[10px] uppercase tracking-wider text-slate-500">Hextet ' + (hi + 1) + '</span><span class="text-sm font-bold text-white">' + g.toString(16).padStart(4, '0') + '</span></div>' + bits;
+        c.appendChild(div);
+      });
+    }
+    function renderV6Table(r) {
+      const body = document.getElementById('v6TableBody');
+      body.innerHTML = '';
+      r.subnets.forEach((s, i) => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-800/30';
+        tr.innerHTML = '<td class="px-4 py-3 text-slate-400">' + (i + 1) + '</td><td class="px-4 py-3 text-cyan-300 break-all">' + s.prefix + '</td><td class="px-4 py-3 break-all">' + s.first + '</td><td class="px-4 py-3 break-all">' + s.last + '</td>';
+        body.appendChild(tr);
+      });
+      document.getElementById('v6TableInfo').textContent = 'Showing ' + r.subnets.length + ' of ' + formatBigCount(r.subnetCount) + ' subnets';
+    }
+    function toggleV6Table() {
+      const box = document.getElementById('v6TableContainer');
+      const btn = document.getElementById('v6ToggleTableBtn');
+      const show = box.classList.contains('hidden');
+      box.classList.toggle('hidden', !show);
+      btn.textContent = show ? 'Hide Subnets Table' : 'Show First 16 Subnets Table';
+      if (show && lastV6) renderV6Table(lastV6);
+    }
+    function copyV6Summary() {
+      if (!lastV6) return;
+      const r = lastV6;
+      const text = [
+        'IPv6 Subnetting Summary — Network Professionals',
+        'Address: ' + r.compressed + '/' + r.prefix,
+        'Expanded: ' + r.expanded,
+        'Type: ' + r.type + ' (' + r.typeNote + ')',
+        'Network Prefix: ' + r.network,
+        'First Address: ' + r.first,
+        'Last Address: ' + r.last,
+        'Total Addresses: ' + formatBigCount(r.total),
+        'Subnets (/' + r.prefix + ' → /' + r.newPrefix + '): ' + formatBigCount(r.subnetCount),
+        'Addresses per Subnet: ' + formatBigCount(r.perSubnet),
+        'Generated by Network Professionals | Engr. Ahmed Malik - Advisor to Cisco ASC/ITC'
+      ].join('\n');
+      navigator.clipboard.writeText(text).then(() => showToast('IPv6 summary copied!')).catch(() => showToast('Copy failed — select and copy manually.'));
+    }
+
+    // Initialize on window load
+    window.addEventListener('DOMContentLoaded', () => {
+      initCidrDropdown();
+      calculateAndDisplay();
+      initV6Dropdowns();
+      calculateV6();
+      if (location.hash === '#ipv6') switchCalcTab('ipv6');
+    });
+  </script>
+</body>
+</html>
